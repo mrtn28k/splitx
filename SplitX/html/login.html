@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - SplitX</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Check if directly accessing login page
+    if (window.location.pathname.endsWith('login.html')) {
+      // Clear any existing login data from both storage keys
+      localStorage.removeItem('splitx_current_user');
+      localStorage.removeItem('splitx_user');
+    }
+  </script>
+  <script src="../js/auth.js"></script>
+  <style>
+    body { margin:0; font-family:'Inter',sans-serif; min-height:100vh; display:flex; overflow:hidden; }
+    .container { display:flex; flex-direction:row; width:100vw; height:100vh; }
+    .left { flex:1; min-width:320px; padding:50px; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(to left, rgba(65,102,245,0.3) 0%, white 100%); z-index:2; }
+    .right { flex:1; min-width:320px; position:relative; overflow:hidden; }
+    .right img { position:absolute; inset:0; width:105%; height:100%; object-fit:cover; z-index:10; animation: float 5s ease-in-out infinite alternate; }
+    @media (max-width: 900px) {
+      .container { flex-direction:column; }
+      .left, .right { min-width:100vw; height:50vh; }
+      .left { padding:20px; }
+    }
+    @keyframes float { 0%{transform:scale(1) translateY(0);}50%{transform:scale(1.02) translateY(-15px);}100%{transform:scale(1) translateY(0);} }
+    .glow-overlay { position:absolute; top:0; left:0; right:0; bottom:0; z-index:0; background:radial-gradient(circle at center, rgba(65,102,245,0.5), transparent 70%); filter:blur(80px); animation:pulseGlow 1.5s infinite alternate; pointer-events:none; }
+    @keyframes pulseGlow { 0%{opacity:0.5}50%{opacity:0.8}100%{opacity:0.5} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Left Section -->
+    <div class="left">
+      <div class="mb-10">
+        <img src="./logo.png" alt="Logo" class="w-32 mb-6">
+        <h1 class="text-3xl font-bold mb-2">Welcome Back</h1>
+        <p class="text-gray-500">Login to your SplitX account</p>
+      </div>
+      <form id="loginForm" class="space-y-5">
+        <div>
+          <label class="block mb-1 text-gray-700">Email</label>
+          <input type="email" id="email" placeholder="you@example.com" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+        </div>
+        <div>
+          <label class="block mb-1 text-gray-700">Password</label>
+          <input type="password" id="password" placeholder="••••••••" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+        </div>
+        <div id="errorMessage" class="text-red-500 text-sm hidden"></div>
+        <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">Login</button>
+      </form>
+
+      <script>
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          
+          const email = document.getElementById('email').value;
+          const password = document.getElementById('password').value;
+          const errorMessage = document.getElementById('errorMessage');
+          
+          const success = handleLogin(email, password);
+          
+          if (!success) {
+            errorMessage.textContent = 'Invalid email or password';
+            errorMessage.classList.remove('hidden');
+          }
+        });
+      </script>
+      <p class="mt-5 text-sm text-gray-600">Don't have an account?
+        <a href="signup.html" class="text-indigo-600 font-medium hover:underline">Sign Up</a>
+      </p>
+    </div>
+
+    <!-- Right Section -->
+    <div class="right">
+      <div class="glow-overlay"></div> <!-- glow behind -->
+      <img src="back.png" alt="Background"> <!-- image in front -->
+    </div>
+  </div>
+
+  <script src="../js/main.js"></script>
+  <!-- All login logic is now handled in main.js for consistency -->
+</body>
+</html>

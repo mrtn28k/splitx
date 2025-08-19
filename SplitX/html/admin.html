@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SplitX - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="../js/auth.js"></script>
+  <script src="../js/chat.js"></script>
+  <script src="../js/admin-dashboard.js"></script>
+  <script src="../js/auth.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-size: cover;
+      overflow-x: hidden;
+    }
+    
+    .sidebar { 
+      width: 280px; 
+      background: linear-gradient(145deg, rgba(65,102,245,0.95) 0%, rgba(90,141,238,0.95) 50%, rgba(139,69,195,0.95) 100%);
+      backdrop-filter: blur(20px);
+      color: #fff; 
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 20;
+      box-shadow: 
+        4px 0 20px rgba(65,102,245,0.15),
+        inset -1px 0 0 rgba(255,255,255,0.1);
+      border-right: 1px solid rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3), transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3), transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3), transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .sidebar .logo-section {
+      padding: 2rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+    }
+    
+    .sidebar .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.2rem;
+      background: rgba(255,255,255,0.12);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.25);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 8px 30px rgba(0,0,0,0.1),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    
+    .sidebar .logo-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .sidebar .logo-container:hover::before {
+      left: 100%;
+    }
+    
+    .sidebar .logo-container:hover {
+      background: rgba(255,255,255,0.18);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 
+        0 12px 40px rgba(0,0,0,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.3);
+      border-color: rgba(255,255,255,0.4);
+    }
+    
+    .sidebar button {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      margin: 0.5rem 1rem;
+      border-radius: 16px;
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      width: calc(100% - 2rem);
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .sidebar button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .sidebar button:hover::before {
+      left: 100%;
+    }
+    
+    .sidebar .active, .sidebar button:hover { 
+      background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+      color: white;
+      transform: translateX(8px);
+      border-color: rgba(255,255,255,0.3);
+      box-shadow: 
+        0 8px 25px rgba(0,0,0,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    
+    .sidebar .active {
+      background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.15) 100%);
+      transform: translateX(4px);
+      box-shadow: 
+        0 8px 25px rgba(0,0,0,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    
+    .sidebar .active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 60%;
+      background: linear-gradient(to bottom, #FFD700, #FFA500);
+      border-radius: 0 3px 3px 0;
+      box-shadow: 0 0 10px rgba(255,215,0,0.5);
+    }
+    
+    .sidebar i { 
+      font-size: 1.1rem; 
+      transition: all 0.3s ease;
+      width: 20px;
+    }
+    
+    .sidebar button:hover i {
+      color: #FFD700;
+      transform: scale(1.1);
+    }
+    
+    .sidebar .active i {
+      color: #FFD700;
+      text-shadow: 0 0 10px rgba(255,215,0,0.3);
+    }
+    
+    .logo-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .logo-container:hover::before {
+      left: 100%;
+    }
+    
+    .logo-container:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+    
+    .logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ffd93d 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+      transition: all 0.3s ease;
+    }
+    
+    .logo-container:hover .logo {
+      transform: scale(1.1) rotate(5deg);
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+    }
+    
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(-45deg, #ffffff, #ffd93d, #ff6b6b, #a5b4fc);
+      background-size: 400% 400%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientText 4s ease infinite;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    @keyframes gradientText {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .admin-badge {
+      background: linear-gradient(135deg, #ffd93d 0%, #ffb347 100%);
+      color: #333;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.4rem 0.75rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      box-shadow: 
+        0 4px 15px rgba(255, 211, 61, 0.4),
+        inset 0 1px 0 rgba(255,255,255,0.3);
+      animation: adminGlow 3s ease-in-out infinite alternate;
+      border: 1px solid rgba(255, 215, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .admin-badge::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 2s ease;
+    }
+    
+    .logo-container:hover .admin-badge::before {
+      left: 100%;
+    }
+    
+    @keyframes adminGlow {
+      0% { 
+        box-shadow: 
+          0 4px 15px rgba(255, 211, 61, 0.4),
+          inset 0 1px 0 rgba(255,255,255,0.3);
+      }
+      100% { 
+        box-shadow: 
+          0 6px 25px rgba(255, 211, 61, 0.7),
+          inset 0 1px 0 rgba(255,255,255,0.5),
+          0 0 20px rgba(255, 215, 0, 0.3);
+      }
+    }
+    
+    @keyframes shimmer {
+      0% { box-shadow: 0 2px 8px rgba(255, 211, 61, 0.3); }
+      100% { box-shadow: 0 4px 15px rgba(255, 211, 61, 0.6); }
+    }
+    
+    .nav-section {
+      flex: 1;
+      padding: 0 1rem;
+      overflow-y: auto;
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      margin: 0.5rem 0;
+      border-radius: 16px;
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .nav-item:hover {
+      background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+      color: white;
+      transform: translateX(8px);
+      border-color: rgba(255,255,255,0.3);
+    }
+    
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.15) 100%);
+      color: white;
+      transform: translateX(4px);
+      border-color: rgba(255,255,255,0.3);
+    }
+    
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 60%;
+      background: linear-gradient(to bottom, #FFD700, #FFA500);
+      border-radius: 0 3px 3px 0;
+      box-shadow: 0 0 10px rgba(255,215,0,0.5);
+    }
+    
+    .admin-badge i {
+      font-size: 0.8rem;
+      color: #d97706;
+    }
+    
+    .nav-icon {
+      font-size: 1.1rem; 
+      transition: all 0.3s ease;
+      width: 20px;
+    }
+    
+    .nav-item:hover .nav-icon {
+      color: #FFD700;
+      transform: scale(1.1);
+    }
+    
+    .nav-item.active .nav-icon {
+      color: #FFD700;
+      text-shadow: 0 0 10px rgba(255,215,0,0.3);
+    }
+    
+    .notification-badge {
+      background: #ff4757;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 10px;
+      margin-left: auto;
+      min-width: 20px;
+      text-align: center;
+    }
+    
+    .notification-badge.hidden {
+      display: none;
+    }
+    
+    .sidebar button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255,255,255,0.8);
+      padding: 0.75rem 1.25rem;
+      margin: 0.25rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 14px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .sidebar button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .sidebar button:hover::before {
+      left: 100%;
+    }
+    
+    .sidebar button:hover {
+      background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+      color: white;
+      transform: translateX(8px);
+      border-color: rgba(255,255,255,0.3);
+      box-shadow: 
+        0 8px 25px rgba(0,0,0,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    
+    .sidebar button.active {
+      background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.15) 100%);
+      color: white;
+      transform: translateX(4px);
+      border-color: rgba(255,255,255,0.3);
+      box-shadow: 
+        0 8px 25px rgba(0,0,0,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    
+    .sidebar button.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 60%;
+      background: linear-gradient(135deg, #ffd93d 0%, #ff6b6b 100%);
+      border-radius: 0 4px 4px 0;
+      box-shadow: 0 0 15px rgba(255, 211, 61, 0.6);
+    }
+    
+    .sidebar button i {
+      width: 20px;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .sidebar button:hover i {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.3));
+    }
+    
+    .sidebar button.active i {
+      color: #ffd93d;
+      filter: drop-shadow(0 0 8px rgba(255, 211, 61, 0.5));
+    }
+    
+    .logout-section {
+      padding: 1rem 1.5rem 1.5rem 1.5rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 0.5rem;
+      flex-shrink: 0;
+    }
+    
+    .logout-btn {
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.1) 100%) !important;
+      border: 1px solid rgba(255,255,255,0.2) !important;
+      margin: 0 !important;
+      width: 100% !important;
+      font-weight: 600 !important;
+      position: relative;
+      overflow: hidden;
+      color: rgba(255,255,255,0.9) !important;
+      padding: 1rem 1.25rem !important;
+      border-radius: 16px !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 1rem !important;
+      cursor: pointer !important;
+      transition: all 0.3s ease !important;
+      font-size: 0.95rem !important;
+    }
+    
+    .logout-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+      transition: left 0.3s ease;
+      z-index: -1;
+    }
+    
+    .logout-btn:hover::before {
+      left: 0;
+    }
+    
+    .logout-btn:hover {
+      color: white !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 25px rgba(238, 90, 82, 0.3) !important;
+      border-color: rgba(255,255,255,0.3) !important;
+    }
+    
+    /* Special styling for logout nav-item */
+    .nav-item#admin-logout-btn:hover {
+      background: linear-gradient(135deg, rgba(255,69,58,0.15) 0%, rgba(255,107,107,0.1) 100%);
+      color: #ff6b6b;
+      border-color: rgba(255,69,58,0.3);
+    }
+    
+    .nav-item#admin-logout-btn:hover .nav-icon {
+      color: #ff453a;
+    }
+    
+    .main {
+      flex: 1;
+      background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(249,249,249,0.95) 100%);
+      backdrop-filter: blur(20px);
+      padding: 30px;
+      overflow-y: auto;
+      margin-left: 280px;
+      min-height: 100vh;
+      position: relative;
+    }
+    
+    .main::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(120, 119, 198, 0.05), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 119, 198, 0.05), transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+      border-radius: 24px 24px 24px 0;
+    }
+    
+    .section { 
+      display: none;
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { 
+        opacity: 0; 
+        transform: translateY(20px);
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0);
+      }
+    }
+    
+    /* Scrollbar styling */
+    .main::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .main::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.1);
+      border-radius: 3px;
+    }
+    
+    .main::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.3);
+      border-radius: 3px;
+    }
+    
+    .main::-webkit-scrollbar-thumb:hover {
+      background: rgba(0,0,0,0.5);
+    }
+    
+    /* Additional admin enhancements */
+    .admin-badge {
+      animation: shimmer 3s ease-in-out infinite alternate;
+    }
+    
+    @keyframes shimmer {
+      0% { box-shadow: 0 2px 8px rgba(255, 211, 61, 0.3); }
+      100% { box-shadow: 0 4px 15px rgba(255, 211, 61, 0.6); }
+    }
+    
+    .sidebar button span {
+      transition: all 0.3s ease;
+    }
+    
+    .sidebar button:hover span {
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+    
+    .logo {
+      transition: all 0.3s ease;
+    }
+    
+    .logo-container:hover .logo {
+      transform: rotate(-10deg) scale(1.1);
+      box-shadow: 
+        0 6px 20px rgba(255, 107, 107, 0.6),
+        0 0 30px rgba(255, 107, 107, 0.3);
+    }
+    
+    /* Gradient text animation for admin logo */
+    .logo-text {
+      background: linear-gradient(-45deg, #ffffff, #ffd93d, #ff6b6b, #a5b4fc);
+      background-size: 400% 400%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientText 4s ease infinite;
+    }
+    
+    @keyframes gradientText {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    /* Floating notification badges */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    
+    .notification-badge {
+      animation: float 2s ease-in-out infinite;
+    }
+    
+    /* Layout fixes */
+    .active { 
+      display: block !important; 
+    }
+    
+    .section {
+      display: none;
+      animation: fadeIn 0.5s ease-out;
+      width: 100%;
+      height: 100%;
+    }
+    
+    .section.active {
+      display: block !important;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 10px 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .input-group { 
+      margin: 10px 0; 
+    }
+    
+    input, button, select {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      width: 100%;
+      font-size: 14px;
+    }
+    
+    button.primary {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      margin-top: 10px;
+    }
+    
+    .member-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .member-list li {
+      padding: 8px;
+      background: #f1f1f1;
+      margin: 5px 0;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+    <!-- Admin Sidebar -->
+    <nav class="sidebar flex flex-col">
+      <!-- Logo Section -->
+      <div class="logo-section">
+        <div class="logo-container">
+          <div class="logo">
+            <i class="fas fa-coins"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="logo-text">SplitX</span>
+            <span class="admin-badge">
+              <i class="fas fa-crown"></i> 
+              <span id="admin-username-display">ADMIN</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Navigation Section -->
+      <div class="nav-section flex flex-col space-y-1 flex-1">
+        <button class="nav-item active" onclick="showSection('dashboard')" id="dashboard-btn">
+          <i class="nav-icon fa fa-chart-line"></i> 
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" onclick="showSection('chat')" id="chat-nav">
+          <i class="nav-icon fa fa-comments"></i> 
+          <span>Chat Management</span>
+          <span class="notification-badge hidden">0</span>
+        </button>
+        <button class="nav-item" onclick="showSection('split')">
+          <i class="nav-icon fa fa-calculator"></i> 
+          <span>Bill Analytics</span>
+        </button>
+        <button class="nav-item" onclick="showSection('users')">
+          <i class="nav-icon fa fa-users-cog"></i> 
+          <span>User Management</span>
+        </button>
+        <button class="nav-item" onclick="showSection('history')">
+          <i class="nav-icon fa fa-clock-rotate-left"></i> 
+          <span>Transaction History</span>
+        </button>
+        <button class="nav-item" onclick="showSection('settings')">
+          <i class="nav-icon fa fa-sliders-h"></i> 
+          <span>System Settings</span>
+        </button>
+        <button class="nav-item" id="admin-logout-btn">
+          <i class="nav-icon fa fa-sign-out-alt"></i> 
+          <span>Logout</span>
+        </button>
+      </div>
+    </nav>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Chat Section -->
+    <div id="chat" class="section">
+      <div class="flex h-[calc(100vh-40px)]">
+        <!-- Chat List -->
+        <div class="w-64 bg-indigo-600 text-white p-4 overflow-y-auto">
+          <div id="chat-list"></div>
+        </div>
+        
+        <!-- Chat Area -->
+        <div id="chat-container" class="flex-1 p-4">
+          <div class="h-full flex items-center justify-center text-gray-500">
+            Select a chat to start messaging
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboard" class="section active">
+      <!-- Modern Dashboard Header -->
+      <div class="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 rounded-3xl shadow-2xl p-8 text-white relative overflow-hidden mb-8">
+        <div class="absolute inset-0 bg-black bg-opacity-20"></div>
+        <div class="absolute top-0 right-0 w-96 h-96 bg-white bg-opacity-10 rounded-full -translate-y-1/2 translate-x-1/3"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-white bg-opacity-5 rounded-full translate-y-1/2 -translate-x-1/3"></div>
+        
+        <div class="relative z-10">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-4xl font-bold mb-2">Admin Dashboard</h1>
+              <p class="text-purple-100 text-lg">Monitor platform activity and manage bills</p>
+            </div>
+            <div class="text-right">
+              <div class="text-sm text-purple-200 mb-1">Platform Health</div>
+              <div class="flex items-center text-green-300">
+                <i class="fas fa-circle text-green-400 mr-2 animate-pulse"></i>
+                <span class="text-2xl font-bold">Online</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enhanced Analytics Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+        <!-- Pending Splits Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center mb-2">
+                <i class="fas fa-clock text-orange-500 text-xl mr-2"></i>
+                <h3 class="font-semibold text-gray-700">Pending Splits</h3>
+              </div>
+              <div id="pending-splits-count" class="text-3xl font-bold text-orange-600 mb-1">0</div>
+              <div class="text-sm text-orange-600">Awaiting payment</div>
+            </div>
+            <div class="bg-orange-100 rounded-full p-3">
+              <i class="fas fa-exclamation-triangle text-orange-600 text-2xl"></i>
+            </div>
+          </div>
+          <div class="mt-4 bg-orange-50 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-orange-700">This week</span>
+              <span class="text-sm font-semibold text-orange-800">+12%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Amount Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center mb-2">
+                <i class="fas fa-rupee-sign text-green-500 text-xl mr-2"></i>
+                <h3 class="font-semibold text-gray-700">Total Amount</h3>
+              </div>
+              <div id="total-amount-pending" class="text-3xl font-bold text-green-600 mb-1">₹0</div>
+              <div class="text-sm text-green-600">In circulation</div>
+            </div>
+            <div class="bg-green-100 rounded-full p-3">
+              <i class="fas fa-money-bill-wave text-green-600 text-2xl"></i>
+            </div>
+          </div>
+          <div class="mt-4 bg-green-50 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-green-700">Monthly growth</span>
+              <span class="text-sm font-semibold text-green-800">+8.5%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Users Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center mb-2">
+                <i class="fas fa-users text-blue-500 text-xl mr-2"></i>
+                <h3 class="font-semibold text-gray-700">Active Users</h3>
+              </div>
+              <div id="active-users-count" class="text-3xl font-bold text-blue-600 mb-1">0</div>
+              <div class="text-sm text-blue-600">Currently online</div>
+            </div>
+            <div class="bg-blue-100 rounded-full p-3">
+              <i class="fas fa-user-check text-blue-600 text-2xl"></i>
+            </div>
+          </div>
+          <div class="mt-4 bg-blue-50 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-blue-700">User retention</span>
+              <span class="text-sm font-semibold text-blue-800">94.2%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transaction Volume Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-purple-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center mb-2">
+                <i class="fas fa-chart-line text-purple-500 text-xl mr-2"></i>
+                <h3 class="font-semibold text-gray-700">Transactions</h3>
+              </div>
+              <div id="transaction-volume" class="text-3xl font-bold text-purple-600 mb-1">0</div>
+              <div class="text-sm text-purple-600">This month</div>
+            </div>
+            <div class="bg-purple-100 rounded-full p-3">
+              <i class="fas fa-exchange-alt text-purple-600 text-2xl"></i>
+            </div>
+          </div>
+          <div class="mt-4 bg-purple-50 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-purple-700">Avg per day</span>
+              <span class="text-sm font-semibold text-purple-800" id="avg-daily-transactions">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts and Analytics Section -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+        <!-- Activity Chart -->
+        <div class="xl:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Platform Activity</h3>
+            <div class="flex space-x-2">
+              <button class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">7D</button>
+              <button class="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">30D</button>
+              <button class="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">90D</button>
+            </div>
+          </div>
+          
+          <!-- Simplified Chart Visualization -->
+          <div class="h-64 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-4 flex items-end justify-between">
+            <div class="flex items-end space-x-2 w-full">
+              <div class="bg-blue-500 rounded-t w-8 h-16"></div>
+              <div class="bg-blue-500 rounded-t w-8 h-24"></div>
+              <div class="bg-blue-500 rounded-t w-8 h-32"></div>
+              <div class="bg-purple-500 rounded-t w-8 h-20"></div>
+              <div class="bg-purple-500 rounded-t w-8 h-36"></div>
+              <div class="bg-green-500 rounded-t w-8 h-28"></div>
+              <div class="bg-green-500 rounded-t w-8 h-40"></div>
+              <div class="bg-orange-500 rounded-t w-8 h-24"></div>
+              <div class="bg-orange-500 rounded-t w-8 h-32"></div>
+              <div class="bg-red-500 rounded-t w-8 h-20"></div>
+            </div>
+          </div>
+          
+          <div class="mt-4 grid grid-cols-4 gap-4 text-center">
+            <div>
+              <div class="text-sm text-gray-500">Bills Created</div>
+              <div class="text-lg font-bold text-blue-600" id="weekly-bills">0</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">Payments Made</div>
+              <div class="text-lg font-bold text-green-600" id="weekly-payments">0</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">New Users</div>
+              <div class="text-lg font-bold text-purple-600" id="weekly-users">0</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">Revenue</div>
+              <div class="text-lg font-bold text-orange-600" id="weekly-revenue">₹0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Performers -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">Top Users</h3>
+          <div class="space-y-4" id="top-users-list">
+            <!-- Top users will be populated here -->
+          </div>
+          <div class="mt-6 text-center">
+            <button class="text-blue-600 hover:text-blue-800 font-medium">View All Users</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity Feed -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-bold text-gray-800">Recent Activity</h3>
+          <button class="text-blue-600 hover:text-blue-800 font-medium">View All</button>
+        </div>
+        <div id="recent-activity" class="space-y-4">
+          <!-- Activity items will be populated here -->
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 text-white cursor-pointer hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-xl font-bold mb-2">User Management</h4>
+              <p class="text-blue-100">Manage users and permissions</p>
+            </div>
+            <i class="fas fa-users-cog text-3xl text-blue-200"></i>
+          </div>
+          <div class="mt-4 flex items-center text-blue-100">
+            <span class="mr-2">Quick Access</span>
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 text-white cursor-pointer hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-xl font-bold mb-2">Bill Analytics</h4>
+              <p class="text-green-100">View detailed bill analytics</p>
+            </div>
+            <i class="fas fa-chart-bar text-3xl text-green-200"></i>
+          </div>
+          <div class="mt-4 flex items-center text-green-100">
+            <span class="mr-2">Analyze Now</span>
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl p-6 text-white cursor-pointer hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-xl font-bold mb-2">System Settings</h4>
+              <p class="text-purple-100">Configure system preferences</p>
+            </div>
+            <i class="fas fa-cogs text-3xl text-purple-200"></i>
+          </div>
+          <div class="mt-4 flex items-center text-purple-100">
+            <span class="mr-2">Configure</span>
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="users" class="section">
+      <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">User Management</h2>
+        <p class="text-gray-600">Manage users, admin requests, and create new administrators</p>
+      </div>
+      
+      <!-- User Statistics Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-blue-100 text-sm">Total Users</p>
+              <p class="text-2xl font-bold" id="total-users-count">0</p>
+            </div>
+            <i class="fas fa-users text-3xl text-blue-200"></i>
+          </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-green-100 text-sm">Active Users</p>
+              <p class="text-2xl font-bold" id="active-users-total">0</p>
+            </div>
+            <i class="fas fa-user-check text-3xl text-green-200"></i>
+          </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-purple-100 text-sm">Admins</p>
+              <p class="text-2xl font-bold" id="admin-count">0</p>
+            </div>
+            <i class="fas fa-user-shield text-3xl text-purple-200"></i>
+          </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg p-6 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-orange-100 text-sm">Pending Requests</p>
+              <p class="text-2xl font-bold" id="pending-requests-count">0</p>
+            </div>
+            <i class="fas fa-clock text-3xl text-orange-200"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Cards Section -->
+      <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-semibold text-gray-800">All Users</h3>
+          <div class="flex gap-2">
+            <button onclick="filterUsers('all')" class="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors" id="filter-all">All</button>
+            <button onclick="filterUsers('admin')" class="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors" id="filter-admin">Admins</button>
+            <button onclick="filterUsers('user')" class="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors" id="filter-user">Users</button>
+            <button onclick="filterUsers('inactive')" class="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors" id="filter-inactive">Inactive</button>
+          </div>
+        </div>
+        <div id="userList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Admin Requests Section -->
+      <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+        <h3 class="text-xl font-semibold text-gray-800 mb-6">Admin Requests</h3>
+        <div id="adminRequests"></div>
+      </div>
+
+      <!-- Create New Admin Section -->
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-6">Create New Admin</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="input-group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+            <input type="text" id="newAdminName" placeholder="Enter admin name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div class="input-group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+            <input type="email" id="newAdminEmail" placeholder="Enter admin email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div class="input-group">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <input type="password" id="newAdminPassword" placeholder="Enter admin password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+        </div>
+        <button onclick="createNewAdmin()" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors">
+          <i class="fas fa-plus mr-2"></i>Create Admin
+        </button>
+      </div>
+    </div>
+
+    <div id="settings" class="section">
+      <div class="max-w-4xl mx-auto">
+        <div class="mb-8">
+          <h2 class="text-3xl font-bold text-gray-800 mb-2">System Settings</h2>
+          <p class="text-gray-600">Manage your admin account and system preferences</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Password Settings Card -->
+          <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-red-500 to-pink-600 p-6">
+              <div class="flex items-center">
+                <div class="bg-white bg-opacity-20 rounded-full p-3 mr-4">
+                  <i class="fas fa-lock text-white text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Security Settings</h3>
+                  <p class="text-red-100">Update your password</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+                  <div class="relative">
+                    <input type="password" id="oldPassword" placeholder="Enter current password" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                    <i class="fas fa-key absolute right-3 top-3.5 text-gray-400"></i>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+                  <div class="relative">
+                    <input type="password" id="newPassword" placeholder="Enter new password" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                    <i class="fas fa-lock absolute right-3 top-3.5 text-gray-400"></i>
+                  </div>
+                </div>
+                <button onclick="changeAdminPassword()" 
+                        class="w-full bg-gradient-to-r from-red-500 to-pink-600 text-white py-3 px-4 rounded-lg font-semibold hover:from-red-600 hover:to-pink-700 transition-all transform hover:scale-105 shadow-lg">
+                  <i class="fas fa-save mr-2"></i>Update Password
+                </button>
+                <div id="passwordChangeMsg" class="text-center font-medium"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Information Card -->
+          <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 p-6">
+              <div class="flex items-center">
+                <div class="bg-white bg-opacity-20 rounded-full p-3 mr-4">
+                  <i class="fas fa-info-circle text-white text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">System Information</h3>
+                  <p class="text-blue-100">Application details</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="space-y-4">
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-gray-600">Application Version</span>
+                  <span class="font-semibold text-gray-800">SplitX v2.0</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-gray-600">Last Updated</span>
+                  <span class="font-semibold text-gray-800">August 2025</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                  <span class="text-gray-600">Active Users</span>
+                  <span class="font-semibold text-green-600" id="activeUserCount">Loading...</span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                  <span class="text-gray-600">Storage Used</span>
+                  <span class="font-semibold text-blue-600" id="storageUsed">Loading...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Application Settings Card -->
+          <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-green-500 to-teal-600 p-6">
+              <div class="flex items-center">
+                <div class="bg-white bg-opacity-20 rounded-full p-3 mr-4">
+                  <i class="fas fa-cogs text-white text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">App Preferences</h3>
+                  <p class="text-green-100">Customize behavior</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <label class="text-sm font-medium text-gray-700">Email Notifications</label>
+                    <p class="text-xs text-gray-500">Receive email alerts for new bills</p>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-300 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                  </label>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <label class="text-sm font-medium text-gray-700">Auto-Split Bills</label>
+                    <p class="text-xs text-gray-500">Automatically split equally among all members</p>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-300 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                  </label>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <label class="text-sm font-medium text-gray-700">Dark Mode</label>
+                    <p class="text-xs text-gray-500">Switch to dark theme</p>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-300 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data Management Card -->
+          <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-500 to-violet-600 p-6">
+              <div class="flex items-center">
+                <div class="bg-white bg-opacity-20 rounded-full p-3 mr-4">
+                  <i class="fas fa-database text-white text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Data Management</h3>
+                  <p class="text-purple-100">Backup and maintenance</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="space-y-3">
+                <button class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2.5 px-4 rounded-lg font-medium transition-colors flex items-center justify-center">
+                  <i class="fas fa-download mr-2"></i>Export Data
+                </button>
+                <button class="w-full bg-green-500 hover:bg-green-600 text-white py-2.5 px-4 rounded-lg font-medium transition-colors flex items-center justify-center">
+                  <i class="fas fa-cloud-upload-alt mr-2"></i>Backup Data
+                </button>
+                <button class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2.5 px-4 rounded-lg font-medium transition-colors flex items-center justify-center">
+                  <i class="fas fa-broom mr-2"></i>Clear Cache
+                </button>
+                <button onclick="confirmDataReset()" class="w-full bg-red-500 hover:bg-red-600 text-white py-2.5 px-4 rounded-lg font-medium transition-colors flex items-center justify-center">
+                  <i class="fas fa-trash-alt mr-2"></i>Reset All Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhanced Bill Analytics Section -->
+    <div id="split" class="section">
+      <!-- Modern Analytics Header -->
+      <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 rounded-3xl shadow-2xl p-8 text-white relative overflow-hidden mb-8">
+        <div class="absolute inset-0 bg-black bg-opacity-20"></div>
+        <div class="absolute top-0 right-0 w-96 h-96 bg-white bg-opacity-10 rounded-full -translate-y-1/2 translate-x-1/3"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-white bg-opacity-5 rounded-full translate-y-1/2 -translate-x-1/3"></div>
+        
+        <div class="relative z-10">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-4xl font-bold mb-2">Bill Analytics</h1>
+              <p class="text-emerald-100 text-lg">Deep insights into platform billing patterns</p>
+            </div>
+            <div class="text-right">
+              <div class="text-sm text-emerald-200 mb-1">Analysis Period</div>
+              <div class="text-2xl font-bold text-yellow-300">Last 30 Days</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Control Panel -->
+      <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div class="flex flex-wrap gap-3">
+            <button onclick="setAnalyticsPeriod('7d')" class="analytics-period-btn active bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg">
+              <i class="fas fa-calendar-day mr-2"></i>7 Days
+            </button>
+            <button onclick="setAnalyticsPeriod('30d')" class="analytics-period-btn bg-gray-100 text-gray-700 px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-emerald-100 hover:text-emerald-700">
+              <i class="fas fa-calendar-week mr-2"></i>30 Days
+            </button>
+            <button onclick="setAnalyticsPeriod('90d')" class="analytics-period-btn bg-gray-100 text-gray-700 px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-emerald-100 hover:text-emerald-700">
+              <i class="fas fa-calendar-alt mr-2"></i>90 Days
+            </button>
+            <button onclick="setAnalyticsPeriod('1y')" class="analytics-period-btn bg-gray-100 text-gray-700 px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:bg-emerald-100 hover:text-emerald-700">
+              <i class="fas fa-calendar mr-2"></i>1 Year
+            </button>
+          </div>
+          
+          <div class="flex gap-3">
+            <button onclick="exportAnalytics()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-medium transition-all duration-300">
+              <i class="fas fa-download mr-2"></i>Export Data
+            </button>
+            <button onclick="refreshAnalytics()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-medium transition-all duration-300">
+              <i class="fas fa-sync-alt mr-2"></i>Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Metrics Dashboard -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+        <!-- Total Bills Created -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center mb-2">
+                <i class="fas fa-file-invoice text-blue-500 text-xl mr-2"></i>
+                <h3 class="font-semibold text-gray-700">Total Bills</h3>
+              </div>
+              <div id="analytics-total-bills" class="text-3xl font-bold text-blue-600 mb-1">0</div>
+              <div class="text-sm text-blue-600">Created</div>
+            </div>
+            <div class="bg-blue-100 rounded-full p-3">
+              <i class="fas fa-plus-circle text-blue-600 text-2xl"></i>
+            </div>
+          </div>
+          <div class="mt-4 bg-blue-50 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-blue-700">Growth rate</span>
+              <span class="text-sm font-semibold text-blue-800" id="bills-growth">+0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Average Bill Amount -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center mb-2">
+                <i class="fas fa-calculator text-green-500 text-xl mr-2"></i>
+                <h3 class="font-semibold text-gray-700">Avg Amount</h3>
+              </div>
+              <div id="analytics-avg-amount" class="text-3xl font-bold text-green-600 mb-1">₹0</div>
+              <div class="text-sm text-green-600">Per bill</div>
+            </div>
+            <div class="bg-green-100 rounded-full p-3">
+              <i class="fas fa-chart-line text-green-600 text-2xl"></i>
+            </div>
+          </div>
+          <div class="mt-4 bg-green-50 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-green-700">Median</span>
+              <span class="text-sm font-semibold text-green-800" id="median-amount">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Success Rate -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-purple-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center mb-2">
+                <i class="fas fa-percentage text-purple-500 text-xl mr-2"></i>
+                <h3 class="font-semibold text-gray-700">Success Rate</h3>
+              </div>
+              <div id="analytics-success-rate" class="text-3xl font-bold text-purple-600 mb-1">0%</div>
+              <div class="text-sm text-purple-600">Payment success</div>
+            </div>
+            <div class="bg-purple-100 rounded-full p-3">
+              <i class="fas fa-check-circle text-purple-600 text-2xl"></i>
+            </div>
+          </div>
+          <div class="mt-4 bg-purple-50 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-purple-700">This week</span>
+              <span class="text-sm font-semibold text-purple-800" id="weekly-success">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Groups -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center mb-2">
+                <i class="fas fa-users text-orange-500 text-xl mr-2"></i>
+                <h3 class="font-semibold text-gray-700">Active Groups</h3>
+              </div>
+              <div id="analytics-active-groups" class="text-3xl font-bold text-orange-600 mb-1">0</div>
+              <div class="text-sm text-orange-600">With pending bills</div>
+            </div>
+            <div class="bg-orange-100 rounded-full p-3">
+              <i class="fas fa-layer-group text-orange-600 text-2xl"></i>
+            </div>
+          </div>
+          <div class="mt-4 bg-orange-50 rounded-lg p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-orange-700">Avg members</span>
+              <span class="text-sm font-semibold text-orange-800" id="avg-members">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advanced Analytics Charts -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
+        <!-- Bill Volume Trends -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Bill Volume Trends</h3>
+            <div class="flex space-x-2">
+              <button class="px-3 py-1 text-xs bg-blue-600 text-white rounded-lg">Bills</button>
+              <button class="px-3 py-1 text-xs bg-gray-100 text-gray-600 rounded-lg">Amount</button>
+            </div>
+          </div>
+          
+          <!-- Chart Area -->
+          <div class="h-64 bg-gradient-to-br from-blue-50 to-emerald-50 rounded-xl p-4 flex items-end justify-between">
+            <div class="flex items-end space-x-1 w-full">
+              <div class="bg-blue-500 rounded-t w-6 h-12 relative group">
+                <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                  ₹2.4k
+                </div>
+              </div>
+              <div class="bg-blue-500 rounded-t w-6 h-16"></div>
+              <div class="bg-blue-500 rounded-t w-6 h-20"></div>
+              <div class="bg-emerald-500 rounded-t w-6 h-14"></div>
+              <div class="bg-emerald-500 rounded-t w-6 h-24"></div>
+              <div class="bg-emerald-500 rounded-t w-6 h-18"></div>
+              <div class="bg-purple-500 rounded-t w-6 h-28"></div>
+              <div class="bg-purple-500 rounded-t w-6 h-22"></div>
+              <div class="bg-orange-500 rounded-t w-6 h-16"></div>
+              <div class="bg-orange-500 rounded-t w-6 h-20"></div>
+              <div class="bg-red-500 rounded-t w-6 h-14"></div>
+              <div class="bg-red-500 rounded-t w-6 h-18"></div>
+            </div>
+          </div>
+          
+          <div class="mt-4 flex justify-between text-sm text-gray-500">
+            <span>Jan</span>
+            <span>Feb</span>
+            <span>Mar</span>
+            <span>Apr</span>
+            <span>May</span>
+            <span>Jun</span>
+          </div>
+        </div>
+
+        <!-- Payment Status Distribution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">Payment Status Distribution</h3>
+          
+          <!-- Donut Chart Simulation -->
+          <div class="flex items-center justify-center h-64 relative">
+            <div class="w-48 h-48 rounded-full border-8 border-green-500 relative">
+              <div class="absolute inset-0 rounded-full border-8 border-yellow-500" style="clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 30%, 50% 50%)"></div>
+              <div class="absolute inset-0 rounded-full border-8 border-red-500" style="clip-path: polygon(50% 50%, 70% 30%, 100% 100%, 50% 100%, 50% 50%)"></div>
+              <div class="absolute inset-4 bg-white rounded-full flex items-center justify-center">
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-gray-800" id="total-bills-donut">0</div>
+                  <div class="text-sm text-gray-500">Total Bills</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-3 gap-4 mt-6">
+            <div class="text-center">
+              <div class="w-4 h-4 bg-green-500 rounded-full mx-auto mb-2"></div>
+              <div class="text-sm text-gray-600">Paid</div>
+              <div class="font-bold text-green-600" id="paid-percentage">0%</div>
+            </div>
+            <div class="text-center">
+              <div class="w-4 h-4 bg-yellow-500 rounded-full mx-auto mb-2"></div>
+              <div class="text-sm text-gray-600">Partial</div>
+              <div class="font-bold text-yellow-600" id="partial-percentage">0%</div>
+            </div>
+            <div class="text-center">
+              <div class="w-4 h-4 bg-red-500 rounded-full mx-auto mb-2"></div>
+              <div class="text-sm text-gray-600">Pending</div>
+              <div class="font-bold text-red-600" id="pending-percentage">0%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Performers and Insights -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+        <!-- Top Bill Creators -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">Top Bill Creators</h3>
+          <div class="space-y-4" id="top-bill-creators">
+            <!-- Will be populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Most Active Groups -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">Most Active Groups</h3>
+          <div class="space-y-4" id="most-active-groups">
+            <!-- Will be populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Revenue Insights -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">Revenue Insights</h3>
+          <div class="space-y-4">
+            <div class="bg-gradient-to-r from-green-100 to-emerald-100 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm text-green-700">Monthly Revenue</div>
+                  <div class="text-2xl font-bold text-green-800" id="monthly-revenue">₹0</div>
+                </div>
+                <i class="fas fa-trending-up text-green-600 text-2xl"></i>
+              </div>
+            </div>
+            
+            <div class="bg-gradient-to-r from-blue-100 to-cyan-100 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm text-blue-700">Avg Transaction</div>
+                  <div class="text-2xl font-bold text-blue-800" id="avg-transaction">₹0</div>
+                </div>
+                <i class="fas fa-coins text-blue-600 text-2xl"></i>
+              </div>
+            </div>
+            
+            <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-lg p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm text-purple-700">Revenue Growth</div>
+                  <div class="text-2xl font-bold text-purple-800" id="revenue-growth">+0%</div>
+                </div>
+                <i class="fas fa-chart-line text-purple-600 text-2xl"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Analytics Table -->
+      <div class="bg-white rounded-2xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-bold text-gray-800">Detailed Bill Analytics</h3>
+          <div class="flex gap-3">
+            <select id="analytics-filter" class="px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+              <option value="all">All Bills</option>
+              <option value="paid">Paid Bills</option>
+              <option value="pending">Pending Bills</option>
+              <option value="partial">Partial Bills</option>
+            </select>
+            <button onclick="generateAnalyticsReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-300">
+              <i class="fas fa-file-alt mr-2"></i>Generate Report
+            </button>
+          </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="bg-gray-50">
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Bill Name</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Creator</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Amount</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Members</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Status</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Date</th>
+              </tr>
+            </thead>
+            <tbody id="analytics-table-body">
+              <!-- Table rows will be populated here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="history" class="section">
+      <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">Split History</h2>
+        <p class="text-gray-600">View all user splits and bill history across the platform</p>
+      </div>
+      
+      <!-- Filter Controls -->
+      <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Filter by User</label>
+            <select id="historyUserFilter" onchange="loadAdminBillHistory()" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="">All Users</option>
+            </select>
+          </div>
+          <div class="flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Filter by Status</label>
+            <select id="historyStatusFilter" onchange="loadAdminBillHistory()" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+              <option value="partial">Partially Paid</option>
+            </select>
+          </div>
+          <div class="flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Sort by</label>
+            <select id="historySortOrder" onchange="loadAdminBillHistory()" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="amount-high">Highest Amount</option>
+              <option value="amount-low">Lowest Amount</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Statistics Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-blue-100 text-sm">Total Splits</p>
+              <p class="text-2xl font-bold" id="total-splits-count">0</p>
+            </div>
+            <i class="fas fa-divide text-3xl text-blue-200"></i>
+          </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-green-100 text-sm">Total Amount</p>
+              <p class="text-2xl font-bold" id="total-amount-all">₹0</p>
+            </div>
+            <i class="fas fa-money-bill-wave text-3xl text-green-200"></i>
+          </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg p-6 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-yellow-100 text-sm">Pending Amount</p>
+              <p class="text-2xl font-bold" id="pending-amount-all">₹0</p>
+            </div>
+            <i class="fas fa-clock text-3xl text-yellow-200"></i>
+          </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-purple-100 text-sm">Completed</p>
+              <p class="text-2xl font-bold" id="completed-splits-count">0</p>
+            </div>
+            <i class="fas fa-check-circle text-3xl text-purple-200"></i>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Bill History Cards -->
+      <div class="bg-white rounded-lg shadow-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-6">All Split History</h3>
+        <div id="admin-bill-history"></div>
+      </div>
+    </div>
+    </div>
+  </div> <!-- End of main content -->
+
+  <!-- Script -->
+  <script src="../js/billsplit.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/admin-groups.js"></script>
+  <script>
+    // Sidebar navigation
+    function showSection(sectionId) {
+      // Hide all sections
+      document.querySelectorAll('.section').forEach(sec => {
+        sec.classList.remove('active');
+        sec.style.display = 'none';
+      });
+      
+      // Show selected section
+      const targetSection = document.getElementById(sectionId);
+      if (targetSection) {
+        targetSection.classList.add('active');
+        targetSection.style.display = 'block';
+      }
+      
+      // Update sidebar button states
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // Set active button
+      const activeButton = event?.target.closest('.nav-item');
+      if (activeButton) {
+        activeButton.classList.add('active');
+      }
+      
+      // Initialize chat when chat section is opened
+      if (sectionId === 'chat') {
+        console.log('Chat section opened, initializing...');
+        setTimeout(() => {
+          if (window.initializeChat && typeof window.initializeChat === 'function') {
+            console.log('📞 Calling window.initializeChat()...');
+            window.initializeChat();
+          } else if (typeof loadChats === 'function') {
+            console.log('📞 Fallback to loadChats()...');
+            loadChats();
+          } else {
+            console.log('❌ No chat initialization function available');
+          }
+        }, 100);
+      }
+    }
+
+    // Auto populate dropdown with users
+    function loadUserDropdown() {
+      const data = JSON.parse(localStorage.getItem('splitx_data')) || {users:[]};
+      const dropdown = document.getElementById('memberSelect');
+      dropdown.innerHTML = '<option value="">-- Select User --</option>';
+      data.users.forEach(u => {
+        if(u.role === "user" || u.role === "admin"){ 
+          let opt = document.createElement("option");
+          opt.value = u.name;
+          opt.textContent = u.name + " ("+u.email+")";
+          dropdown.appendChild(opt);
+        }
+      });
+    }
+
+    // User Details logic
+    function loadUserDetails() {
+      const data = JSON.parse(localStorage.getItem('splitx_data')) || {users:[]};
+      
+      // Update statistics
+      const totalUsers = data.users.length;
+      const activeUsers = data.users.filter(u => u.active !== false).length;
+      const adminUsers = data.users.filter(u => u.role === 'admin').length;
+      const pendingRequests = data.users.filter(u => u.adminRequest === 'pending').length;
+      
+      document.getElementById('total-users-count').textContent = totalUsers;
+      document.getElementById('active-users-total').textContent = activeUsers;
+      document.getElementById('admin-count').textContent = adminUsers;
+      document.getElementById('pending-requests-count').textContent = pendingRequests;
+      
+      // Create user cards
+      renderUserCards(data.users);
+      
+      // Load admin requests
+      loadAdminRequests(data.users);
+    }
+
+    function renderUserCards(users, filter = 'all') {
+      let filteredUsers = users;
+      
+      // Apply filter
+      switch(filter) {
+        case 'admin':
+          filteredUsers = users.filter(u => u.role === 'admin');
+          break;
+        case 'user':
+          filteredUsers = users.filter(u => u.role === 'user');
+          break;
+        case 'inactive':
+          filteredUsers = users.filter(u => u.active === false);
+          break;
+      }
+      
+      const userListContainer = document.getElementById('userList');
+      
+      if (filteredUsers.length === 0) {
+        userListContainer.innerHTML = '<div class="col-span-full text-center py-8 text-gray-500">No users found</div>';
+        return;
+      }
+      
+      const userCardsHTML = filteredUsers.map(user => {
+        const statusColor = user.active !== false ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+        const statusText = user.active !== false ? 'Active' : 'Inactive';
+        const roleColor = user.role === 'admin' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800';
+        const avatarBg = user.role === 'admin' ? 'bg-blue-500' : 'bg-gray-500';
+        
+        return `
+          <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+            <div class="flex items-center space-x-4">
+              <div class="${avatarBg} w-12 h-12 rounded-full flex items-center justify-center">
+                <i class="fas ${user.role === 'admin' ? 'fa-user-shield' : 'fa-user'} text-white text-lg"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h4 class="text-lg font-semibold text-gray-900 truncate">${user.name}</h4>
+                <p class="text-sm text-gray-500 truncate">${user.email}</p>
+              </div>
+            </div>
+            
+            <div class="mt-4 flex items-center justify-between">
+              <div class="flex space-x-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${roleColor}">
+                  ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColor}">
+                  ${statusText}
+                </span>
+              </div>
+            </div>
+            
+            ${user.phone ? `
+              <div class="mt-3 text-sm text-gray-600">
+                <i class="fas fa-phone text-gray-400 mr-2"></i>${user.phone}
+              </div>
+            ` : ''}
+            
+            <div class="mt-4 flex space-x-2">
+              ${user.active !== false ? `
+                <button onclick="toggleUserStatus('${user.email}', false)" class="flex-1 bg-red-50 hover:bg-red-100 text-red-700 px-3 py-2 rounded-lg text-sm transition-colors">
+                  <i class="fas fa-user-slash mr-1"></i>Deactivate
+                </button>
+              ` : `
+                <button onclick="toggleUserStatus('${user.email}', true)" class="flex-1 bg-green-50 hover:bg-green-100 text-green-700 px-3 py-2 rounded-lg text-sm transition-colors">
+                  <i class="fas fa-user-check mr-1"></i>Activate
+                </button>
+              `}
+              
+              ${user.role !== 'admin' ? `
+                <button onclick="promoteToAdmin('${user.email}')" class="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm transition-colors">
+                  <i class="fas fa-arrow-up mr-1"></i>Promote
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      userListContainer.innerHTML = userCardsHTML;
+    }
+
+    function loadAdminRequests(users) {
+      const requests = users.filter(u => u.adminRequest === 'pending' && u.role === 'user');
+      const requestsContainer = document.getElementById('adminRequests');
+      
+      if (requests.length === 0) {
+        requestsContainer.innerHTML = '<div class="text-center py-8 text-gray-500">No pending admin requests</div>';
+        return;
+      }
+      
+      const requestsHTML = requests.map(user => `
+        <div class="flex items-center justify-between p-4 bg-yellow-50 border border-yellow-200 rounded-lg mb-3">
+          <div class="flex items-center space-x-4">
+            <div class="bg-yellow-500 w-10 h-10 rounded-full flex items-center justify-center">
+              <i class="fas fa-user text-white"></i>
+            </div>
+            <div>
+              <h4 class="font-semibold text-gray-900">${user.name}</h4>
+              <p class="text-sm text-gray-600">${user.email}</p>
+              <p class="text-xs text-yellow-600">Requesting admin privileges</p>
+            </div>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="approveAdmin('${user.email}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+              <i class="fas fa-check mr-1"></i>Approve
+            </button>
+            <button onclick="rejectAdmin('${user.email}')" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+              <i class="fas fa-times mr-1"></i>Reject
+            </button>
+          </div>
+        </div>
+      `).join('');
+      
+      requestsContainer.innerHTML = requestsHTML;
+    }
+
+    function filterUsers(filterType) {
+      // Update button styles
+      document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-gray-100', 'text-gray-700');
+      });
+      document.getElementById(`filter-${filterType}`).classList.remove('bg-gray-100', 'text-gray-700');
+      document.getElementById(`filter-${filterType}`).classList.add('bg-blue-600', 'text-white');
+      
+      // Re-render cards with filter
+      const data = JSON.parse(localStorage.getItem('splitx_data')) || {users:[]};
+      renderUserCards(data.users, filterType);
+    }
+
+    function toggleUserStatus(email, newStatus) {
+      const data = JSON.parse(localStorage.getItem('splitx_data'));
+      const userIndex = data.users.findIndex(u => u.email === email);
+      
+      if (userIndex !== -1) {
+        data.users[userIndex].active = newStatus;
+        localStorage.setItem('splitx_data', JSON.stringify(data));
+        loadUserDetails();
+        alert(`User ${newStatus ? 'activated' : 'deactivated'} successfully!`);
+      }
+    }
+
+    function promoteToAdmin(email) {
+      if (confirm('Are you sure you want to promote this user to admin?')) {
+        const data = JSON.parse(localStorage.getItem('splitx_data'));
+        const userIndex = data.users.findIndex(u => u.email === email);
+        
+        if (userIndex !== -1) {
+          data.users[userIndex].role = 'admin';
+          data.users[userIndex].adminRequest = undefined;
+          localStorage.setItem('splitx_data', JSON.stringify(data));
+          loadUserDetails();
+          alert('User promoted to admin successfully!');
+        }
+      }
+    }
+    function approveAdmin(email) {
+      const data = JSON.parse(localStorage.getItem('splitx_data'));
+      const idx = data.users.findIndex(u => u.email === email);
+      if (idx !== -1) {
+        data.users[idx].role = 'admin';
+        data.users[idx].adminRequest = undefined;
+        localStorage.setItem('splitx_data', JSON.stringify(data));
+        loadUserDetails();
+        alert('User promoted to admin successfully!');
+      }
+    }
+    
+    function rejectAdmin(email) {
+      const data = JSON.parse(localStorage.getItem('splitx_data'));
+      const idx = data.users.findIndex(u => u.email === email);
+      if (idx !== -1) {
+        data.users[idx].adminRequest = 'rejected';
+        localStorage.setItem('splitx_data', JSON.stringify(data));
+        loadUserDetails();
+        alert('Admin request rejected.');
+      }
+    }
+
+    function createNewAdmin() {
+      const name = document.getElementById('newAdminName').value.trim();
+      const email = document.getElementById('newAdminEmail').value.trim();
+      const password = document.getElementById('newAdminPassword').value.trim();
+      
+      if (!name || !email || !password) { 
+        alert('Please fill all fields!'); 
+        return; 
+      }
+      
+      // Basic email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        alert('Please enter a valid email address!');
+        return;
+      }
+      
+      const data = JSON.parse(localStorage.getItem('splitx_data')) || {users:[]};
+      
+      if (data.users.find(u => u.email === email)) { 
+        alert('Email already exists!'); 
+        return; 
+      }
+      
+      data.users.push({ 
+        id: Date.now(), 
+        name, 
+        email, 
+        password, 
+        role: 'admin', 
+        active: true 
+      });
+      
+      localStorage.setItem('splitx_data', JSON.stringify(data));
+      
+      // Clear form
+      document.getElementById('newAdminName').value = '';
+      document.getElementById('newAdminEmail').value = '';
+      document.getElementById('newAdminPassword').value = '';
+      
+      loadUserDetails();
+      loadUserDropdown();
+      alert('New admin created successfully!');
+    }
+
+    function changeAdminPassword() {
+      const oldPass = document.getElementById('oldPassword').value;
+      const newPass = document.getElementById('newPassword').value;
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (user.password !== oldPass) { document.getElementById('passwordChangeMsg').textContent = 'Incorrect old password.'; return; }
+      user.password = newPass;
+      localStorage.setItem('user', JSON.stringify(user));
+      let data = JSON.parse(localStorage.getItem('splitx_data'));
+      let idx = data.users.findIndex(u => u.email === user.email);
+      if (idx !== -1) { data.users[idx].password = newPass; }
+      localStorage.setItem('splitx_data', JSON.stringify(data));
+      document.getElementById('passwordChangeMsg').textContent = 'Password changed!';
+    }
+
+    // Admin Bill History: show all bills and allow mark as paid for admin
+function loadAdminBillHistory() {
+  const historyDiv = document.getElementById('admin-bill-history');
+  const userFilter = document.getElementById('historyUserFilter')?.value || '';
+  const statusFilter = document.getElementById('historyStatusFilter')?.value || '';
+  const sortOrder = document.getElementById('historySortOrder')?.value || 'newest';
+  
+  const data = JSON.parse(localStorage.getItem('splitx_data')) || { bills: [], splits: [], users: [] };
+  
+  // Combine bills and splits arrays to get all split history
+  let allBills = [];
+  
+  // Get from bills array
+  if (data.bills && Array.isArray(data.bills)) {
+    allBills = [...allBills, ...data.bills];
+  }
+  
+  // Get from splits array (for backward compatibility)
+  if (data.splits && Array.isArray(data.splits)) {
+    allBills = [...allBills, ...data.splits];
+  }
+  
+  // Remove duplicates based on id and timestamp
+  const uniqueBills = allBills.filter((bill, index, self) => 
+    index === self.findIndex(b => 
+      (b.id && b.id === bill.id) || 
+      (b.timestamp && b.timestamp === bill.timestamp && b.billName === bill.billName)
+    )
+  );
+  
+  // Apply filters
+  let filteredBills = uniqueBills;
+  
+  if (userFilter) {
+    filteredBills = filteredBills.filter(bill => 
+      bill.createdBy === userFilter || 
+      (bill.members && bill.members.some(member => member.username === userFilter))
+    );
+  }
+  
+  if (statusFilter) {
+    filteredBills = filteredBills.filter(bill => {
+      const status = getBillStatus(bill);
+      return status === statusFilter;
+    });
+  }
+  
+  // Sort bills
+  filteredBills.sort((a, b) => {
+    switch (sortOrder) {
+      case 'oldest':
+        return new Date(a.timestamp || a.date || 0) - new Date(b.timestamp || b.date || 0);
+      case 'amount-high':
+        return (b.totalAmount || 0) - (a.totalAmount || 0);
+      case 'amount-low':
+        return (a.totalAmount || 0) - (b.totalAmount || 0);
+      case 'newest':
+      default:
+        return new Date(b.timestamp || b.date || 0) - new Date(a.timestamp || a.date || 0);
+    }
+  });
+  
+  // Update statistics
+  updateHistoryStatistics(filteredBills);
+  
+  // Populate user filter dropdown
+  populateUserFilter(data.users);
+  
+  if (filteredBills.length === 0) {
+    historyDiv.innerHTML = `
+      <div class="text-center py-12">
+        <i class="fas fa-history text-4xl text-gray-400 mb-4"></i>
+        <p class="text-gray-500 text-lg">No split history found</p>
+        <p class="text-gray-400 text-sm mt-2">Bills will appear here once users start creating splits</p>
+      </div>
+    `;
+    return;
+  }
+  
+  historyDiv.innerHTML = filteredBills.map(bill => {
+    const status = getBillStatus(bill);
+    const statusColor = getStatusColor(status);
+    const statusIcon = getStatusIcon(status);
+    const billDate = new Date(bill.timestamp || bill.date || Date.now()).toLocaleDateString();
+    const totalPaid = calculateTotalPaid(bill);
+    const pendingAmount = (bill.totalAmount || 0) - totalPaid;
+    
+    return `
+      <div class="bg-gray-50 rounded-lg p-6 mb-4 border border-gray-200 hover:shadow-md transition-shadow">
+        <div class="flex flex-wrap items-start justify-between mb-4">
+          <div class="flex-1 min-w-0">
+            <h4 class="text-lg font-semibold text-gray-800 mb-1">${bill.billName || 'Unnamed Bill'}</h4>
+            <p class="text-gray-600 text-sm">Created by: <span class="font-medium">${bill.createdBy || 'Unknown'}</span></p>
+            <p class="text-gray-500 text-xs mt-1">${billDate}</p>
+          </div>
+          <div class="text-right">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-3 py-1 rounded-full text-sm font-medium ${statusColor}">
+                <i class="${statusIcon} mr-1"></i>${status}
+              </span>
+            </div>
+            <p class="text-lg font-bold text-gray-800">₹${bill.totalAmount || 0}</p>
+            ${pendingAmount > 0 ? `<p class="text-sm text-red-600">₹${pendingAmount} pending</p>` : ''}
+          </div>
+        </div>
+        
+        ${bill.description ? `<p class="text-gray-600 text-sm mb-4">${bill.description}</p>` : ''}
+        
+        <div class="border-t pt-4">
+          <h5 class="text-sm font-medium text-gray-700 mb-3">Members (${bill.members ? bill.members.length : 0})</h5>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${bill.members ? bill.members.map(member => {
+              const memberPaid = member.paid ? member.shareAmount || 0 : 0;
+              const memberPending = (member.shareAmount || 0) - memberPaid;
+              const memberStatus = member.paid ? 'Paid' : 'Pending';
+              const memberStatusColor = member.paid ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+              
+              return `
+                <div class="bg-white rounded-lg p-3 border border-gray-200">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-medium text-gray-800">${member.username || member.name}</span>
+                    <span class="px-2 py-1 rounded-full text-xs font-medium ${memberStatusColor}">
+                      ${memberStatus}
+                    </span>
+                  </div>
+                  <div class="text-sm text-gray-600">
+                    <p>Share: ₹${member.shareAmount || 0}</p>
+                    ${memberPending > 0 ? `<p class="text-red-600">Pending: ₹${memberPending}</p>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('') : '<p class="text-gray-500 text-sm">No members</p>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getBillStatus(bill) {
+  if (!bill.members || bill.members.length === 0) return 'pending';
+  
+  const allPaid = bill.members.every(member => member.paid);
+  const nonePaid = bill.members.every(member => !member.paid);
+  
+  if (allPaid) return 'completed';
+  if (nonePaid) return 'pending';
+  return 'partial';
+}
+
+function getStatusColor(status) {
+  switch (status) {
+    case 'completed': return 'bg-green-100 text-green-800';
+    case 'partial': return 'bg-yellow-100 text-yellow-800';
+    case 'pending': default: return 'bg-red-100 text-red-800';
+  }
+}
+
+function getStatusIcon(status) {
+  switch (status) {
+    case 'completed': return 'fas fa-check-circle';
+    case 'partial': return 'fas fa-clock';
+    case 'pending': default: return 'fas fa-exclamation-circle';
+  }
+}
+
+function calculateTotalPaid(bill) {
+  if (!bill.members || bill.members.length === 0) return 0;
+  return bill.members.reduce((total, member) => {
+    return total + (member.paid ? (member.shareAmount || 0) : 0);
+  }, 0);
+}
+
+function updateHistoryStatistics(bills) {
+  const totalSplits = bills.length;
+  const totalAmount = bills.reduce((sum, bill) => sum + (bill.totalAmount || 0), 0);
+  const completedSplits = bills.filter(bill => getBillStatus(bill) === 'completed').length;
+  const pendingAmount = bills.reduce((sum, bill) => {
+    const totalPaid = calculateTotalPaid(bill);
+    return sum + Math.max(0, (bill.totalAmount || 0) - totalPaid);
+  }, 0);
+  
+  document.getElementById('total-splits-count').textContent = totalSplits;
+  document.getElementById('total-amount-all').textContent = `₹${totalAmount}`;
+  document.getElementById('pending-amount-all').textContent = `₹${pendingAmount}`;
+  document.getElementById('completed-splits-count').textContent = completedSplits;
+}
+
+function populateUserFilter(users) {
+  const userFilter = document.getElementById('historyUserFilter');
+  if (!userFilter) return;
+  
+  const currentValue = userFilter.value;
+  userFilter.innerHTML = '<option value="">All Users</option>';
+  
+  if (users && Array.isArray(users)) {
+    users.forEach(user => {
+      const option = document.createElement('option');
+      option.value = user.username;
+      option.textContent = user.username;
+      if (user.username === currentValue) option.selected = true;
+      userFilter.appendChild(option);
+    });
+  }
+}
+
+// Load on section show
+const origShowSection = window.showSection;
+window.showSection = function(sectionId) {
+  origShowSection(sectionId);
+  if (sectionId === 'history') loadAdminBillHistory();
+};
+
+    // Admin group creation logic
+function adminAddGroup() {
+  const name = document.getElementById('adminGroupName').value.trim();
+  const select = document.getElementById('adminMemberSelect');
+  const members = Array.from(select.selectedOptions).map(opt => opt.value);
+  if (!name || members.length === 0) { alert('Enter group name and select members!'); return; }
+  createAdminGroup(name, members);
+  document.getElementById('adminGroupName').value = '';
+  select.selectedIndex = -1;
+}
+// Populate admin member dropdown
+function loadAdminMemberDropdown() {
+  const data = JSON.parse(localStorage.getItem('splitx_data')) || {users:[]};
+  const dropdown = document.getElementById('adminMemberSelect');
+  dropdown.innerHTML = '';
+  data.users.forEach(u => {
+    if(u.role === "user" || u.role === "admin"){ 
+      let opt = document.createElement("option");
+      opt.value = u.email;
+      opt.textContent = u.name + " ("+u.email+")";
+      dropdown.appendChild(opt);
+    }
+  });
+}
+
+// Settings functions
+function confirmDataReset() {
+  if (confirm('⚠️ WARNING: This will permanently delete all user data, bills, and chat history. This action cannot be undone!\n\nAre you absolutely sure you want to proceed?')) {
+    if (confirm('🚨 FINAL CONFIRMATION: All data will be lost forever. Type YES to confirm.')) {
+      resetAllData();
+    }
+  }
+}
+
+function resetAllData() {
+  try {
+    localStorage.clear();
+    // Reinitialize with basic admin data
+    const basicData = {
+      users: [
+        {
+          id: 1,
+          name: "admin",
+          email: "admin@gmail.com",
+          password: "admin123",
+          phone: "",
+          role: "admin",
+          active: true
+        }
+      ],
+      bills: [],
+      payments: [],
+      reminders: []
+    };
+    localStorage.setItem('splitx_data', JSON.stringify(basicData));
+    alert('✅ All data has been reset successfully. Please log in again.');
+    window.location.href = 'login.html';
+  } catch (error) {
+    alert('❌ Error resetting data: ' + error.message);
+  }
+}
+
+function updateSystemStats() {
+  try {
+    const data = JSON.parse(localStorage.getItem('splitx_data')) || { users: [] };
+    const activeUsers = data.users.filter(u => u.active).length;
+    document.getElementById('activeUserCount').textContent = activeUsers;
+    
+    // Calculate storage used
+    const dataStr = localStorage.getItem('splitx_data') || '{}';
+    const storageKB = (dataStr.length / 1024).toFixed(2);
+    document.getElementById('storageUsed').textContent = storageKB + ' KB';
+  } catch (error) {
+    document.getElementById('activeUserCount').textContent = 'Error';
+    document.getElementById('storageUsed').textContent = 'Error';
+  }
+}
+
+// Update admin username in badge
+function updateAdminBadge() {
+  const currentUser = JSON.parse(localStorage.getItem('splitx_current_user') || localStorage.getItem('splitx_user') || '{}');
+  const adminUsernameDisplay = document.getElementById('admin-username-display');
+  if (adminUsernameDisplay && currentUser.name) {
+    adminUsernameDisplay.textContent = currentUser.name.toUpperCase();
+  }
+}
+
+// On page load
+window.onload = () => {
+  loadUserDetails();
+  loadUserDropdown();
+  loadAdminMemberDropdown();
+  loadAdminGroups();
+  
+  // Update admin username in sidebar badge
+  updateAdminBadge();
+  
+  // Set default filter to "all"
+  document.getElementById('filter-all').classList.add('bg-blue-600', 'text-white');
+  
+  // Show dashboard by default and set active button
+  setTimeout(() => {
+    showSection('dashboard');
+    document.getElementById('dashboard-btn').classList.add('active');
+    // Update system stats
+    updateSystemStats();
+  }, 100);
+  
+  // Setup admin logout button
+  const adminLogoutBtn = document.getElementById('admin-logout-btn');
+  if (adminLogoutBtn) {
+    console.log('✅ Admin logout button found, setting up event listener');
+    adminLogoutBtn.addEventListener('click', () => {
+      console.log('🚪 Admin logout clicked');
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('splitx_current_user');
+        localStorage.removeItem('splitx_user');
+        localStorage.removeItem('currentUser');
+        console.log('🔄 Redirecting to login page');
+        window.location.href = 'login.html';
+      }
+    });
+  } else {
+    console.log('❌ Admin logout button not found');
+  }
+}
+  </script>
+  
+</body>
+</html>
